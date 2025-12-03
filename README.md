@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CFE Infraestructura - Cliente de Mapas (Frontend)
 
-## Getting Started
+Aplicación cliente desarrollada en **Next.js** y **React** que interactúa con la infraestructura de Azure Maps de CFE a través de un Backend for Frontend (BFF) seguro. Implementa las mejores prácticas de consumo de servicios geoespaciales, optimización de cuotas y visualización de activos.
 
-First, run the development server:
+## Repositorio
+
+```bash
+git clone https://github.com/rubben-ruiz/cfe-infra-frontend.git
+cd cfe-infra-frontend
+```
+
+## Requisitos Previos
+
+- Node.js 18+
+- Backend BFF ejecutándose (local o remoto) para procesar las peticiones a Azure Maps
+
+## Instalación
+
+Instala las dependencias del proyecto:
+
+```bash
+npm install
+```
+
+O si usas yarn:
+
+```bash
+yarn install
+```
+
+## Configuración
+
+Crea un archivo `.env.local` en la raíz del proyecto para configurar la conexión con tu BFF.
+
+> **Nota**: Esta variable debe apuntar a tu servidor intermedio (el que configuraste en el puerto 4500), nunca directamente a Azure Maps.
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:4500/api
+```
+
+## Ejecución
+
+Para iniciar el entorno de desarrollo:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+La aplicación estará disponible en `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Funcionalidades Clave
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. Visualización de Sedes y Reportes
 
-## Learn More
+- Listado interactivo de inmuebles (Sedes) y reportes de mantenimiento
+- **Ahorro de Cuota**: Lógica inteligente que verifica si una coordenada ya existe en memoria antes de solicitar una geocodificación al servidor
 
-To learn more about Next.js, take a look at the following resources:
+### 2. Geocodificación y Mapas Estáticos
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Conversión de direcciones a coordenadas mediante el servicio de Search
+- **Renderizado Ligero**: Uso de la API de Render para obtener imágenes estáticas (PNG) del mapa, evitando la carga de librerías de mapas interactivos pesados (SDK Web) y reduciendo costos por sesión
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 3. Evidencia Satelital
 
-## Deploy on Vercel
+- Generación automática de "Fichas de Evidencia" con vista satelital de alta resolución (Zoom 18) al seleccionar un reporte o inmueble
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 4. Cálculo de Rutas
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Funcionalidad "Atender Reporte" que calcula la ruta óptima entre una Sede operativa y la ubicación del incidente
+- Visualización de distancia (km) y tiempo estimado (min)
+
+## Arquitectura
+
+El frontend sigue el principio de **"Cliente Ciego"**:
+
+1. **No almacena credenciales**: No contiene llaves de Azure Maps ni del APIM
+2. **Delegación**: Todas las operaciones geoespaciales se delegan al BFF (`NEXT_PUBLIC_API_URL`)
+3. **Persistencia Temporal**: Mantiene un estado local de coordenadas para minimizar llamadas repetitivas durante la sesión del usuario
+
+## Tecnologías
+
+- **Framework**: Next.js / React
+- **Lenguaje**: TypeScript
+- **Estilos**: Tailwind CSS
+- **Iconos**: Lucide React
